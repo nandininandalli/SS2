@@ -1,0 +1,82 @@
+body {
+    font-family: Arial;
+    background: linear-gradient(135deg, #00c6ff, #0072ff);
+    color: white;
+    text-align: center;
+}
+
+.form input {
+    padding: 12px;
+    margin: 10px;
+    border-radius: 20px;
+    border: none;
+}
+
+button {
+    padding: 10px 20px;
+    border-radius: 20px;
+    border: none;
+    background: linear-gradient(to right, orange, red);
+    color: white;
+       cursor: pointer;
+}
+
+.team {
+    background: rgba(255,255,255,0.2);
+    margin: 20px;
+    padding: 20px;
+    border-radius: 20px;
+}
+
+.member {
+    background: white;
+    color: black;
+    margin: 10px;
+    padding: 10px;
+    border-radius: 10px;
+}
+/* 🌈 Smooth fade animation */
+@keyframes fadeIn {
+    from {opacity: 0; transform: translateY(20px);}
+    to {opacity: 1; transform: translateY(0);}
+}
+
+.card {
+    animation: fadeIn 0.6s ease;
+}
+
+/* ✨ Hover glow */
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+}
+
+/* 🎯 Buttons */
+button {
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.08);
+}
+
+/* 💡 Input focus glow */
+input:focus {
+    box-shadow: 0 0 10px rgba(0,123,255,0.4);
+}
+
+/* 📊 Progress animation */
+.progress-bar {
+    transition: width 0.6s ease-in-out;
+    font-weight: bold;
+}
+
+/* ✅ Completed task animation */
+.done {
+    animation: pop 0.3s ease;
+}
+
+@keyframes pop {
+    0% {transform: scale(0.8);}
+    100% {transform: scale(1);}
+}

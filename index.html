@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SkillSync</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            padding: 25px;
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-row input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .button-row button {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            background: #2a5298;
+            color: white;
+            cursor: pointer;
+        }
+
+        .button-row button:hover {
+            background: #1e3c72;
+        }
+
+        .member {
+            background: #f5f5f5;
+            padding: 15px;
+            margin-top: 10px;
+            border-radius: 12px;
+        }
+
+        /* 🔥 TASK INPUT BEAUTIFUL */
+        .task-box {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .task-box input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 20px;
+            border: 1px solid #ccc;
+            outline: none;
+        }
+
+        .task-box button {
+            padding: 10px 15px;
+            border-radius: 20px;
+            border: none;
+            background: #00c6ff;
+            color: white;
+            cursor: pointer;
+        }
+
+        .task-box button:hover {
+            background: #0072ff;
+        }
+
+        .task {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+        }
+
+        .complete-btn {
+            background: linear-gradient(45deg, #00c853, #64dd17);
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: none;
+            color: white;
+            cursor: pointer;
+        }
+
+       .progress {
+    background: #ddd;
+    border-radius: 10px;
+    margin-top: 15px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    background: linear-gradient(to right, #00c6ff, #0072ff);
+    color: white;
+    padding: 6px;
+    text-align: center;
+    border-radius: 10px;
+    transition: 0.4s;
+} 
+    </style>
+</head>
+
+<body>
+
+<header>🚀SkillSync Collaboration System🤝</header>
+
+<div class="container">
+
+<div class="card">
+    <div class="form-row">
+        <input id="name" placeholder="Name">
+        <input id="skills" placeholder="Skills">
+        <input id="interest" placeholder="Interest">
+    </div>
+
+    <div class="button-row">
+        <button onclick="addUser()">➕ Add User</button>
+        <button onclick="formTeams()">👥 Form Teams</button>
+    </div>
+</div>
+
+<div id="output"></div>
+
+</div>
+
+<script>
+
+async function addUser(){
+    const name = document.getElementById('name').value;
+    const skills = document.getElementById('skills').value;
+    const interest = document.getElementById('interest').value;
+
+    if(!name || !interest){
+        alert("⚠️ Please enter name and interest");
+        return;
+    }
+
+    try {
+        const res = await fetch('/add_user',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({name,skills,interest})
+        });
+
+        const data = await res.json();
+
+        // 🔥 SHOW ALERT
+        alert("✅ User Added Successfully");
+
+        // 🔥 CLEAR INPUTS
+        document.getElementById('name').value='';
+        document.getElementById('skills').value='';
+        document.getElementById('interest').value='';
+
+    } catch (err) {
+        console.error(err);
+        alert("❌ Error adding user");
+    }
+}
+
+async function formTeams(){
+    await fetch('/form_teams');
+    loadTeams();
+}
+
+async function loadTeams(){
+    const teams = await fetch('/get_teams').then(r=>r.json());
+    const tasks = await fetch('/get_tasks').then(r=>r.json());
+    const projects = await fetch('/get_projects').then(r=>r.json());
+
+    let html = '';
+
+    for(let team in teams){
+
+        html += `<div class="card"><h3>👥 ${team}</h3>`;
+
+        // PROJECT
+        if(!projects[team]){
+            html += `
+                <div class="form-row">
+                    <input id="title-${team}" placeholder="Project Title">
+                    <input id="obj-${team}" placeholder="Objective">
+                </div>
+                <div class="button-row">
+                    <button onclick="createProject('${team}')">📌 Create Project</button>
+                </div>
+            `;
+        } else {
+            html += `
+                <h4>📌 ${projects[team].title}</h4>
+                <p>🎯 ${projects[team].objective}</p>
+                <button class="complete-btn" onclick="completeProject('${team}')">✅ Complete</button>
+            `;
+        }
+
+        // 🔥 PROGRESS COUNT
+        let total = 0;
+        let done = 0;
+
+        teams[team].forEach(user=>{
+            const key = `${team}-${user.name}`;
+
+            html += `<div class="member">
+                <b>👤 ${user.name}</b>
+
+                <div class="task-box">
+                    <input id="task-${key}" placeholder="➕ Add task">
+                    <button onclick="addTask('${team}','${user.name}')">Add</button>
+                </div>
+            `;
+
+            if(tasks[key]){
+                tasks[key].forEach((t,i)=>{
+                    total++; // count total
+                    if(t.done) done++; // count completed
+
+                    html += `
+                        <div class="task">
+                        ${t.done 
+                            ? `✅ ${t.task} (${t.completed_by})`
+                            : `${t.task}
+                               <button onclick="completeTask('${key}',${i},'${user.name}')">✔</button>`
+                        }
+                        </div>
+                    `;
+                });
+            }
+
+            html += `</div>`;
+        });
+
+        // 🔥 CALCULATE %
+        let percent = total === 0 ? 0 : Math.round((done / total) * 100);
+
+        html += `
+            <div class="progress">
+                <div class="progress-bar" style="width:${percent}%">
+                    🚀 ${percent}% Completed
+                </div>
+            </div>
+        `;
+
+        html += `</div>`;
+    }
+
+    document.getElementById('output').innerHTML = html;
+}
+async function addTask(team,user){
+    const input = document.getElementById(`task-${team}-${user}`);
+    const task = input.value;
+
+    if(!task) return;
+
+    await fetch('/add_task',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({team,user,task})
+    });
+
+    input.value='';
+    loadTeams();
+}
+
+async function completeTask(key,index,user){
+    await fetch('/toggle_task',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({key,index,user})
+    });
+
+    loadTeams();
+}
+
+async function createProject(team){
+    const title = document.getElementById(`title-${team}`).value;
+    const objective = document.getElementById(`obj-${team}`).value;
+
+    await fetch('/create_project',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({team,title,objective})
+    });
+
+    loadTeams();
+}
+
+async function completeProject(team){
+    try {
+        const res = await fetch('/complete_project',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({team})
+        });
+
+        const data = await res.json();
+
+        // 🔥 SUCCESS ALERT
+        alert(`🎉Project of ${team} completed successfully!`);
+
+        loadTeams();
+
+    } catch (err) {
+        console.error(err);
+        alert("❌ Error completing project");
+    }
+}
+</script>
+
+</body>
+</html>
